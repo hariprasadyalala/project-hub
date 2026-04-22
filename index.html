@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project Hub — Confluence Master View</title>
+<link href="https://fonts.googleapis.com/css2?family=Charlie+Display:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --cf-blue: #0052CC;
+  --cf-blue-light: #0065FF;
+  --cf-bg: #F4F5F7;
+  --cf-white: #FFFFFF;
+  --cf-border: #DFE1E6;
+  --cf-text: #172B4D;
+  --cf-muted: #6B778C;
+  --cf-subtle: #97A0AF;
+  --cf-sidebar-bg: #FAFBFC;
+  --cf-hover: #EBECF0;
+  --cf-selected: #DEEBFF;
+
+  --ado: #0078D4;
+  --ado-light: #EFF6FC;
+  --planview: #00875A;
+  --planview-light: #E3FCEF;
+  --sharepoint: #038387;
+  --sharepoint-light: #E6F8F8;
+  --powerbi: #F2C811;
+  --powerbi-light: #FFFAE6;
+  --m365: #D83B01;
+  --m365-light: #FDF0EB;
+
+  --green: #00875A;
+  --green-light: #E3FCEF;
+  --yellow: #FF8B00;
+  --yellow-light: #FFFAE6;
+  --red: #DE350B;
+  --red-light: #FFEBE6;
+  --blue: #0052CC;
+  --blue-light: #DEEBFF;
+  --purple: #6554C0;
+  --purple-light: #EAE6FF;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Mulish', -apple-system, sans-serif;
+  background: var(--cf-bg);
+  color: var(--cf-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── TOP NAV (Confluence-style) ── */
+.cf-topnav {
+  height: 56px;
+  background: var(--cf-blue);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.cf-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 12px;
+  text-decoration: none;
+  opacity: 0.95;
+}
+
+.cf-logo-icon {
+  width: 28px; height: 28px;
+  background: white;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+}
+
+.nav-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255,255,255,0.2);
+  margin: 0 4px;
+}
+
+.cf-nav-btn {
+  color: rgba(255,255,255,0.85);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 0 12px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: 'Mulish', sans-serif;
+  gap: 5px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.cf-nav-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+.cf-nav-btn.active { background: rgba(255,255,255,0.15); color: white; }
+
+.nav-spacer { flex: 1; }
+
+.cf-search {
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,0.15);
+  border-radius: 4px;
+  padding: 6px 12px;
+  gap: 8px;
+  cursor: text;
+  transition: background 0.15s;
+  margin-right: 8px;
+}
+
+.cf-search:hover { background: rgba(255,255,255,0.22); }
+.cf-search input {
+  background: none;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 13px;
+  width: 200px;
+  font-family: 'Mulish', sans-serif;
+}
+.cf-search input::placeholder { color: rgba(255,255,255,0.6); }
+
+.cf-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF5630, #FF8B00);
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ── LAYOUT ── */
+.cf-layout {
+  display: flex;
+  min-height: calc(100vh - 56px);
+}
+
+/* ── SPACE SIDEBAR ── */
+.cf-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--cf-sidebar-bg);
+  border-right: 1px solid var(--cf-border);
+  padding: 16px 0;
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.sidebar-space-header {
+  padding: 0 16px 12px;
+  border-bottom: 1px solid var(--cf-border);
+  margin-bottom: 8px;
+}
+
+.space-icon {
+  width: 36px; height: 36px;
+  background: var(--cf-blue);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.space-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cf-text);
+}
+
+.space-key {
+  font-size: 11px;
+  color: var(--cf-muted);
+  font-family: 'JetBrains Mono', monospace;
+  margin-top: 1px;
+}
+
+.sidebar-section {
+  padding: 8px 0;
+}
+
+.sidebar-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cf-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 4px 16px;
+  margin-bottom: 2px;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--cf-text);
+  border-radius: 0;
+  transition: background 0.1s;
+  border-left: 2px solid transparent;
+  font-weight: 500;
+}
+
+.tree-item:hover { background: var(--cf-hover); }
+.tree-item.active { background: var(--cf-selected); border-left-color: var(--cf-blue); color: var(--cf-blue); font-weight: 600; }
+.tree-item.child { padding-left: 32px; font-weight: 400; font-size: 12.5px; }
+.tree-item.child2 { padding-left: 46px; }
+
+.tree-icon { font-size: 13px; flex-shrink: 0; }
+
+.source-badge {
+  margin-left: auto;
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+/* ── MAIN CONTENT ── */
+.cf-content {
+  flex: 1;
+  padding: 0;
+  min-width: 0;
+}
+
+/* Confluence breadcrumb */
+.cf-breadcrumb {
+  padding: 10px 40px;
+  font-size: 12px;
+  color: var(--cf-muted);
+  border-bottom: 1px solid var(--cf-border);
+  background: var(--cf-white);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breadcrumb-sep { color: var(--cf-subtle); }
+.breadcrumb-link { color: var(--cf-blue); cursor: pointer; text-decoration: none; }
+.breadcrumb-link:hover { text-decoration: underline; }
+
+/* Page header */
+.page-header {
+  background: var(--cf-white);
+  padding: 32px 40px 0;
+  border-bottom: 2px solid var(--cf-border);
+}
+
+.page-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--cf-muted);
+}
+
+.page-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--blue-light);
+  color: var(--blue);
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.page-title-main {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--cf-text);
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+
+.page-byline {
+  font-size: 12.5px;
+  color: var(--cf-muted);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.byline-item { display: flex; align-items: center; gap: 5px; }
+
+.mini-avatar {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cf-blue), #6554C0);
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.page-tabs {
+  display: flex;
+  gap: 0;
+  margin-top: 4px;
+}
+
+.page-tab {
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--cf-muted);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.15s;
+  font-family: 'Mulish', sans-serif;
+}
+
+.page-tab:hover { color: var(--cf-text); }
+.page-tab.active { color: var(--cf-blue); border-bottom-color: var(--cf-blue); }
+
+/* PAGE BODY */
+.page-body {
+  padding: 32px 40px;
+  max-width: 1100px;
+}
+
+/* Confluence-style macros / panels */
+.cf-info-panel {
+  border-left: 4px solid;
+  border-radius: 0 4px 4px 0;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.cf-info-panel.info { border-color: var(--cf-blue); background: var(--blue-light); }
+.cf-info-panel.success { border-color: var(--green); background: var(--green-light); }
+.cf-info-panel.warning { border-color: var(--yellow); background: var(--yellow-light); }
+.cf-info-panel.error { border-color: var(--red); background: var(--red-light); }
+
+.panel-title {
+  font-weight: 700;
+  font-size: 12.5px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Section headings - Confluence style */
+.cf-h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cf-text);
+  margin: 28px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--cf-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cf-h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cf-text);
+  margin: 20px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.source-chip {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.3px;
+}
+
+/* STATUS TABLE - Confluence table style */
+.cf-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--cf-border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.cf-table th {
+  background: var(--cf-bg);
+  border: 1px solid var(--cf-border);
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--cf-text);
+}
+
+.cf-table td {
+  border: 1px solid var(--cf-border);
+  padding: 9px 12px;
+  vertical-align: middle;
+}
+
+.cf-table tr:hover td { background: #FAFBFC; }
+
+/* STATUS LOZENGE - Confluence style */
+.lozenge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1.6;
+}
+
+.lz-success { background: var(--green-light); color: var(--green); }
+.lz-warning { background: var(--yellow-light); color: var(--yellow); }
+.lz-error { background: var(--red-light); color: var(--red); }
+.lz-info { background: var(--blue-light); color: var(--blue); }
+.lz-default { background: var(--cf-hover); color: var(--cf-muted); }
+.lz-purple { background: var(--purple-light); color: var(--purple); }
+
+/* MACRO CONTAINERS */
+.macro-box {
+  border: 1px solid var(--cf-border);
+  border-radius: 4px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.macro-header {
+  background: var(--cf-bg);
+  border-bottom: 1px solid var(--cf-border);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cf-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.macro-source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.source-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+
+.macro-body { padding: 16px; background: var(--cf-white); }
+
+/* STAT ROW */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-box {
+  background: var(--cf-white);
+  border: 1px solid var(--cf-border);
+  border-radius: 4px;
+  padding: 16px;
+  text-align: center;
+  transition: border-color 0.15s;
+}
+
+.stat-box:hover { border-color: #C1C7D0; }
+
+.stat-num {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+  letter-spacing: -1px;
+}
+
+.stat-desc {
+  font-size: 11.5px;
+  color: var(--cf-muted);
+  font-weight: 600;
+}
+
+.stat-src {
+  font-size: 10px;
+  color: var(--cf-subtle);
+  font-family: 'JetBrains Mono', monospace;
+  margin-top: 4px;
+}
+
+/* PROGRESS BAR - Confluence style */
+.cf-progress {
+  height: 6px;
+  background: var(--cf-border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.cf-progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+
+/* TWO COLUMN */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* TASK ITEM */
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #F4F5F7;
+  font-size: 13px;
+}
+
+.task-row:last-child { border-bottom: none; }
+
+.task-check {
+  width: 15px; height: 15px;
+  border: 2px solid var(--cf-border);
+  border-radius: 3px;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+
+.task-check.done { background: var(--green); border-color: var(--green); color: white; font-size: 9px; }
+
+.task-text { flex: 1; }
+.task-text.done { text-decoration: line-through; color: var(--cf-muted); }
+
+.task-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--cf-blue);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.task-id:hover { text-decoration: underline; }
+
+/* PRIORITY DOT */
+.p-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.p-critical { background: #DE350B; }
+.p-high { background: #FF5630; }
+.p-medium { background: #FF8B00; }
+.p-low { background: #97A0AF; }
+
+/* TIMELINE - Confluence style */
+.cf-timeline {
+  position: relative;
+  padding-left: 20px;
+}
+
+.cf-timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: var(--cf-border);
+}
+
+.tl-item {
+  position: relative;
+  padding: 0 0 16px 16px;
+}
+
+.tl-dot {
+  position: absolute;
+  left: -13px;
+  top: 4px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--cf-white);
+  box-shadow: 0 0 0 2px var(--cf-border);
+}
+
+.tl-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.tl-meta { font-size: 11.5px; color: var(--cf-muted); }
+
+/* DOC ITEM */
+.doc-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.1s;
+  margin-bottom: 2px;
+}
+
+.doc-item:hover { background: var(--cf-hover); }
+
+.doc-icon {
+  width: 30px; height: 30px;
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.doc-name { font-size: 13px; font-weight: 500; color: var(--cf-blue); }
+.doc-name:hover { text-decoration: underline; }
+.doc-meta { font-size: 11px; color: var(--cf-muted); margin-top: 1px; }
+
+/* KPI TILE */
+.kpi-tile {
+  background: var(--cf-white);
+  border: 1px solid var(--cf-border);
+  border-radius: 4px;
+  padding: 14px;
+  text-align: center;
+}
+
+.kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+.kpi-label { font-size: 11px; color: var(--cf-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.kpi-delta { font-size: 11px; font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+.kpi-delta.up { color: var(--green); }
+.kpi-delta.down { color: var(--red); }
+
+/* PAGE ACTIONS TOOLBAR */
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 40px 0;
+  background: var(--cf-white);
+  border-bottom: 1px solid var(--cf-border);
+  padding: 8px 40px;
+}
+
+.cf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: 'Mulish', sans-serif;
+  transition: all 0.15s;
+}
+
+.cf-btn-primary {
+  background: var(--cf-blue);
+  color: white;
+}
+
+.cf-btn-primary:hover { background: #0041A8; }
+
+.cf-btn-default {
+  background: var(--cf-bg);
+  color: var(--cf-text);
+  border: 1px solid var(--cf-border);
+}
+
+.cf-btn-default:hover { background: var(--cf-hover); }
+
+.cf-btn-icon {
+  background: none;
+  border: 1px solid var(--cf-border);
+  color: var(--cf-muted);
+  padding: 5px 8px;
+}
+
+.cf-btn-icon:hover { background: var(--cf-hover); color: var(--cf-text); }
+
+.action-sep { width: 1px; height: 20px; background: var(--cf-border); margin: 0 2px; }
+
+/* SYNC STATUS BAR */
+.sync-bar {
+  background: var(--green-light);
+  border-bottom: 1px solid #79F2C0;
+  padding: 6px 40px;
+  font-size: 12px;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.sync-dot-live {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* TAB CONTENT PAGES */
+.tab-page { display: none; }
+.tab-page.active { display: block; }
+
+/* SPRINT KANBAN embedded in Confluence */
+.kanban-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.kanban-col {
+  background: var(--cf-bg);
+  border: 1px solid var(--cf-border);
+  border-radius: 4px;
+  padding: 10px;
+  min-height: 120px;
+}
+
+.kanban-col-hdr {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cf-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.k-count {
+  background: var(--cf-white);
+  border: 1px solid var(--cf-border);
+  border-radius: 10px;
+  padding: 0 6px;
+  font-size: 10.5px;
+  color: var(--cf-text);
+}
+
+.kanban-card {
+  background: var(--cf-white);
+  border: 1px solid var(--cf-border);
+  border-radius: 3px;
+  padding: 8px 10px;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  border-left: 3px solid var(--cf-border);
+}
+
+.kanban-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-color: #C1C7D0; }
+.kanban-card.ado { border-left-color: var(--ado); }
+.kanban-card.planview { border-left-color: var(--planview); }
+.kanban-card.m365 { border-left-color: var(--m365); }
+
+.kc-title { font-weight: 500; margin-bottom: 5px; line-height: 1.4; }
+.kc-meta { display: flex; align-items: center; justify-content: space-between; }
+.kc-id { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--cf-blue); }
+.kc-avatar { width: 18px; height: 18px; border-radius: 50%; display:flex;align-items:center;justify-content:center; color:white; font-size:7px; font-weight:700; }
+
+/* MODAL */
+.modal-bg {
+  position: fixed; inset: 0;
+  background: rgba(9,30,66,0.54);
+  z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-bg.open { opacity: 1; pointer-events: all; }
+
+.modal-box {
+  background: var(--cf-white);
+  border-radius: 4px;
+  width: 520px;
+  max-width: 95vw;
+  box-shadow: 0 8px 32px rgba(9,30,66,0.25);
+  transform: translateY(-10px);
+  transition: transform 0.2s;
+  overflow: hidden;
+}
+
+.modal-bg.open .modal-box { transform: translateY(0); }
+
+.modal-head {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--cf-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-head-title { font-size: 18px; font-weight: 700; }
+
+.modal-close {
+  width: 28px; height: 28px;
+  border-radius: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--cf-muted);
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.1s;
+}
+
+.modal-close:hover { background: var(--cf-hover); }
+
+.modal-body { padding: 20px 24px; }
+.modal-foot { padding: 12px 24px; border-top: 1px solid var(--cf-border); display: flex; gap: 8px; justify-content: flex-end; }
+
+/* FORM */
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12px; font-weight: 700; color: var(--cf-text); margin-bottom: 5px; }
+.form-input {
+  width: 100%;
+  border: 2px solid var(--cf-border);
+  border-radius: 3px;
+  padding: 7px 10px;
+  font-size: 13.5px;
+  font-family: 'Mulish', sans-serif;
+  color: var(--cf-text);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus { border-color: var(--cf-blue); }
+.form-input::placeholder { color: var(--cf-subtle); }
+
+.form-hint { font-size: 11.5px; color: var(--cf-muted); margin-top: 4px; }
+
+.conn-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.conn-opt {
+  border: 2px solid var(--cf-border);
+  border-radius: 4px;
+  padding: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.conn-opt:hover { border-color: #C1C7D0; background: var(--cf-bg); }
+.conn-opt.active { border-color: var(--cf-blue); background: var(--blue-light); color: var(--cf-blue); }
+.conn-opt-icon { font-size: 20px; margin-bottom: 4px; }
+
+/* SCROLL */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--cf-border); border-radius: 3px; }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-up { animation: fadeUp 0.35s ease both; }
+.d1 { animation-delay: 0.05s; }
+.d2 { animation-delay: 0.1s; }
+.d3 { animation-delay: 0.15s; }
+.d4 { animation-delay: 0.2s; }
+.d5 { animation-delay: 0.25s; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .cf-sidebar { display: none; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .three-col { grid-template-columns: 1fr 1fr; }
+  .kanban-strip { grid-template-columns: 1fr 1fr; }
+}
+
+.page-body { animation: fadeUp 0.3s ease; }
+
+/* Inline source icons in text */
+.inline-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 1px 5px;
+  border-radius: 2px;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="cf-topnav">
+  <a class="cf-logo" href="#">
+    <div class="cf-logo-icon">🅲</div>
+    Confluence
+  </a>
+  <div class="nav-divider"></div>
+  <button class="cf-nav-btn">Spaces ▾</button>
+  <button class="cf-nav-btn">People</button>
+  <button class="cf-nav-btn">Apps ▾</button>
+  <div class="nav-spacer"></div>
+  <div class="cf-search">
+    <span style="color:rgba(255,255,255,0.6);font-size:13px;">🔍</span>
+    <input placeholder="Search Confluence" />
+  </div>
+  <button class="cf-btn cf-btn-primary" style="font-size:12px;margin-right:10px;" onclick="openModal()">+ Create</button>
+  <div class="cf-avatar">YO</div>
+</nav>
+
+<!-- LAYOUT -->
+<div class="cf-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="cf-sidebar">
+    <div class="sidebar-space-header">
+      <div class="space-icon">🏗️</div>
+      <div class="space-name">Project Hub</div>
+      <div class="space-key">~PRJHUB</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Pages</div>
+
+      <div class="tree-item active" onclick="switchPage('overview', this)">
+        <span class="tree-icon">📋</span>
+        Project Overview
+      </div>
+
+      <!-- Azure DevOps subtree -->
+      <div class="tree-item" onclick="switchPage('ado', this)">
+        <span class="tree-icon">🔵</span>
+        Azure DevOps
+        <span class="source-badge" style="background:var(--ado-light);color:var(--ado)">ADO</span>
+      </div>
+      <div class="tree-item child" onclick="switchPage('ado', this)">
+        <span class="tree-icon">⟳</span> Sprint Board
+      </div>
+      <div class="tree-item child" onclick="switchPage('ado', this)">
+        <span class="tree-icon">🐛</span> Work Items
+      </div>
+      <div class="tree-item child" onclick="switchPage('ado', this)">
+        <span class="tree-icon">⚙️</span> Pipelines
+      </div>
+
+      <!-- Planview subtree -->
+      <div class="tree-item" onclick="switchPage('planview', this)">
+        <span class="tree-icon">🟢</span>
+        Planview
+        <span class="source-badge" style="background:var(--planview-light);color:var(--planview)">PV</span>
+      </div>
+      <div class="tree-item child" onclick="switchPage('planview', this)">
+        <span class="tree-icon">📅</span> Portfolio
+      </div>
+      <div class="tree-item child" onclick="switchPage('planview', this)">
+        <span class="tree-icon">🏁</span> Milestones
+      </div>
+
+      <!-- SharePoint subtree -->
+      <div class="tree-item" onclick="switchPage('sharepoint', this)">
+        <span class="tree-icon">🩵</span>
+        SharePoint
+        <span class="source-badge" style="background:var(--sharepoint-light);color:var(--sharepoint)">SP</span>
+      </div>
+      <div class="tree-item child" onclick="switchPage('sharepoint', this)">
+        <span class="tree-icon">📁</span> Documents
+      </div>
+
+      <!-- Power BI subtree -->
+      <div class="tree-item" onclick="switchPage('powerbi', this)">
+        <span class="tree-icon">🟡</span>
+        Power BI
+        <span class="source-badge" style="background:var(--powerbi-light);color:#856404)">PBI</span>
+      </div>
+      <div class="tree-item child" onclick="switchPage('powerbi', this)">
+        <span class="tree-icon">📊</span> KPI Dashboard
+      </div>
+
+      <!-- M365 subtree -->
+      <div class="tree-item" onclick="switchPage('m365', this)">
+        <span class="tree-icon">🔴</span>
+        Microsoft 365
+        <span class="source-badge" style="background:var(--m365-light);color:var(--m365)">M365</span>
+      </div>
+      <div class="tree-item child" onclick="switchPage('m365', this)">
+        <span class="tree-icon">📅</span> Team Calendar
+      </div>
+      <div class="tree-item child" onclick="switchPage('m365', this)">
+        <span class="tree-icon">💬</span> Teams Activity
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="border-top:1px solid var(--cf-border);padding-top:12px;margin-top:4px;">
+      <div class="sidebar-section-label">Settings</div>
+      <div class="tree-item" onclick="openModal()">
+        <span class="tree-icon">🔌</span> Manage Integrations
+      </div>
+      <div class="tree-item">
+        <span class="tree-icon">🔔</span> Notifications
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="cf-content">
+
+    <!-- SYNC BAR -->
+    <div class="sync-bar">
+      <div class="sync-dot-live"></div>
+      All integrations synced · Last updated <strong>2 minutes ago</strong>
+      <span style="margin-left:auto;font-weight:400;color:var(--green);opacity:0.8;font-size:11px;">
+        ADO ✓ &nbsp;|&nbsp; Planview ✓ &nbsp;|&nbsp; SharePoint ✓ &nbsp;|&nbsp; Power BI ✓ &nbsp;|&nbsp; M365 ✓
+      </span>
+    </div>
+
+    <!-- BREADCRUMB -->
+    <div class="cf-breadcrumb" id="breadcrumb">
+      <span>🏗️</span>
+      <a class="breadcrumb-link">Project Hub</a>
+      <span class="breadcrumb-sep">›</span>
+      <span id="breadcrumb-current">Project Overview</span>
+    </div>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="page-header-meta">
+        <span class="page-label">📋 Master Page</span>
+        <span>·</span>
+        <span>All platform data aggregated here</span>
+      </div>
+      <div class="page-title-main" id="pageTitle">Project Hub — Master Overview</div>
+      <div class="page-byline">
+        <div class="byline-item">
+          <div class="mini-avatar">YO</div>
+          <span>You</span>
+        </div>
+        <div class="byline-item">📅 Created Apr 22, 2026</div>
+        <div class="byline-item">✏️ Updated just now</div>
+        <div class="byline-item">👁 12 watchers</div>
+      </div>
+      <div class="page-tabs">
+        <button class="page-tab active" onclick="switchTab('overview-tab', this)">Overview</button>
+        <button class="page-tab" onclick="switchTab('sprint-tab', this)">Sprint Board</button>
+        <button class="page-tab" onclick="switchTab('docs-tab', this)">Documents</button>
+        <button class="page-tab" onclick="switchTab('kpi-tab', this)">KPIs & Reports</button>
+      </div>
+    </div>
+
+    <!-- ACTION TOOLBAR -->
+    <div class="page-actions">
+      <button class="cf-btn cf-btn-default" onclick="openModal()">🔌 Connect Platform</button>
+      <button class="cf-btn cf-btn-default" onclick="simulateSync()">↻ Sync All</button>
+      <div class="action-sep"></div>
+      <button class="cf-btn cf-btn-icon">✏️ Edit</button>
+      <button class="cf-btn cf-btn-icon">⋯</button>
+      <div style="margin-left:auto;font-size:12px;color:var(--cf-muted);">
+        🔒 User access · Read + Write
+      </div>
+    </div>
+
+    <!-- ═══════════ TAB: OVERVIEW ═══════════ -->
+    <div class="tab-page active" id="tab-overview-tab">
+    <div class="page-body">
+
+      <!-- INFO PANEL -->
+      <div class="cf-info-panel info fade-up">
+        <div class="panel-title">ℹ️ About This Page</div>
+        This is your unified project intelligence hub. Data from <strong>Azure DevOps</strong>, <strong>Planview</strong>, <strong>SharePoint</strong>, <strong>Power BI</strong>, and <strong>Microsoft 365</strong> is pulled directly into this Confluence master page using API integrations — no admin access required.
+      </div>
+
+      <!-- STAT ROW -->
+      <div class="cf-h2">
+        📊 At a Glance
+        <span class="source-chip" style="background:var(--cf-bg);color:var(--cf-muted);border:1px solid var(--cf-border);">All Sources</span>
+      </div>
+
+      <div class="stat-row fade-up d1">
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--ado)">147</div>
+          <div class="stat-desc">Active Work Items</div>
+          <div class="stat-src">Azure DevOps</div>
+          <div class="cf-progress"><div class="cf-progress-fill" style="width:73%;background:var(--ado)"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--planview)">68%</div>
+          <div class="stat-desc">Sprint Progress</div>
+          <div class="stat-src">Planview + ADO</div>
+          <div class="cf-progress"><div class="cf-progress-fill" style="width:68%;background:var(--planview)"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--red)">7</div>
+          <div class="stat-desc">Open Blockers</div>
+          <div class="stat-src">Azure DevOps</div>
+          <div class="cf-progress"><div class="cf-progress-fill" style="width:20%;background:var(--red)"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" style="color:var(--purple)">5</div>
+          <div class="stat-desc">Active Projects</div>
+          <div class="stat-src">Planview</div>
+          <div class="cf-progress"><div class="cf-progress-fill" style="width:83%;background:var(--purple)"></div></div>
+        </div>
+      </div>
+
+      <!-- WARNING -->
+      <div class="cf-info-panel warning fade-up d2">
+        <div class="panel-title">⚠️ Attention Required</div>
+        <strong>Mobile Refresh</strong> project is blocked in Planview · <strong>3 critical ADO items</strong> are past due · <strong>API Modernization</strong> milestone at risk (61% complete, deadline in 5 days)
+      </div>
+
+      <div class="two-col fade-up d2">
+
+        <!-- ACTIVE TASKS FROM ADO -->
+        <div>
+          <div class="cf-h3">
+            🔵 Active Work Items
+            <span class="inline-src" style="background:var(--ado-light);color:var(--ado)">ADO</span>
+          </div>
+          <div class="macro-box">
+            <div class="macro-header">
+              <div class="macro-source">
+                <div class="source-dot" style="background:var(--ado)"></div>
+                Azure DevOps · Sprint 24
+              </div>
+              <span style="font-weight:400;text-transform:none;font-size:11px;color:var(--cf-muted);">4 days left</span>
+            </div>
+            <div class="macro-body">
+              <div class="task-row">
+                <div class="task-check done">✓</div>
+                <div class="p-dot p-critical"></div>
+                <span class="task-text done">Fix authentication timeout on mobile</span>
+                <a class="task-id">ADO-4821</a>
+              </div>
+              <div class="task-row">
+                <div class="task-check"></div>
+                <div class="p-dot p-critical"></div>
+                <span class="task-text">Security patch CVE-2024-3891</span>
+                <a class="task-id">ADO-4808</a>
+              </div>
+              <div class="task-row">
+                <div class="task-check"></div>
+                <div class="p-dot p-high"></div>
+                <span class="task-text">Add retry logic to payment service API</span>
+                <a class="task-id">ADO-4819</a>
+              </div>
+              <div class="task-row">
+                <div class="task-check"></div>
+                <div class="p-dot p-high"></div>
+                <span class="task-text" style="color:var(--red)">Performance regression — dashboard load ⛔</span>
+                <a class="task-id">ADO-4815</a>
+              </div>
+              <div class="task-row">
+                <div class="task-check"></div>
+                <div class="p-dot p-medium"></div>
+                <span class="task-text">Implement dark mode toggle in settings</span>
+                <a class="task-id">ADO-4810</a>
+              </div>
+              <div class="task-row">
+                <div class="task-check done">✓</div>
+                <div class="p-dot p-low"></div>
+                <span class="task-text done">Migrate test reports to SharePoint</span>
+                <a class="task-id">SP-44</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECT HEALTH FROM PLANVIEW -->
+        <div>
+          <div class="cf-h3">
+            🟢 Portfolio Health
+            <span class="inline-src" style="background:var(--planview-light);color:var(--planview)">PLANVIEW</span>
+          </div>
+          <div class="macro-box">
+            <div class="macro-header">
+              <div class="macro-source">
+                <div class="source-dot" style="background:var(--planview)"></div>
+                Planview · Q2 2026
+              </div>
+              <span style="font-weight:400;text-transform:none;font-size:11px;color:var(--cf-muted);">5 projects</span>
+            </div>
+            <div class="macro-body">
+              <table class="cf-table">
+                <thead>
+                  <tr><th>Project</th><th>Progress</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-weight:600;">Project Phoenix</td>
+                    <td><div style="display:flex;align-items:center;gap:8px;"><div class="cf-progress" style="flex:1;"><div class="cf-progress-fill" style="width:88%;background:var(--green)"></div></div><span style="font-size:11px;font-family:'JetBrains Mono',monospace;">88%</span></div></td>
+                    <td><span class="lozenge lz-success">On Track</span></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;">API Modernization</td>
+                    <td><div style="display:flex;align-items:center;gap:8px;"><div class="cf-progress" style="flex:1;"><div class="cf-progress-fill" style="width:61%;background:var(--yellow)"></div></div><span style="font-size:11px;font-family:'JetBrains Mono',monospace;">61%</span></div></td>
+                    <td><span class="lozenge lz-warning">At Risk</span></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;">Data Platform v2</td>
+                    <td><div style="display:flex;align-items:center;gap:8px;"><div class="cf-progress" style="flex:1;"><div class="cf-progress-fill" style="width:94%;background:var(--green)"></div></div><span style="font-size:11px;font-family:'JetBrains Mono',monospace;">94%</span></div></td>
+                    <td><span class="lozenge lz-success">On Track</span></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;">Mobile Refresh</td>
+                    <td><div style="display:flex;align-items:center;gap:8px;"><div class="cf-progress" style="flex:1;"><div class="cf-progress-fill" style="width:40%;background:var(--red)"></div></div><span style="font-size:11px;font-family:'JetBrains Mono',monospace;">40%</span></div></td>
+                    <td><span class="lozenge lz-error">Blocked</span></td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight:600;">Infra Migration</td>
+                    <td><div style="display:flex;align-items:center;gap:8px;"><div class="cf-progress" style="flex:1;"><div class="cf-progress-fill" style="width:77%;background:var(--blue)"></div></div><span style="font-size:11px;font-family:'JetBrains Mono',monospace;">77%</span></div></td>
+                    <td><span class="lozenge lz-info">On Track</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY + M365 CALENDAR -->
+      <div class="two-col fade-up d3">
+        <div>
+          <div class="cf-h3">⏱ Recent Activity <span style="font-size:11px;color:var(--cf-muted);font-weight:400;">· All platforms</span></div>
+          <div class="macro-box">
+            <div class="macro-header">
+              <div class="macro-source"><div class="source-dot" style="background:var(--cf-blue)"></div>Cross-Platform Feed</div>
+            </div>
+            <div class="macro-body">
+              <div class="cf-timeline">
+                <div class="tl-item">
+                  <div class="tl-dot" style="background:var(--ado)"></div>
+                  <div class="tl-title">Bug ADO-4821 closed <span class="lozenge lz-success" style="font-size:9px;">Done</span></div>
+                  <div class="tl-meta">🔵 Azure DevOps · Sarah K. · 14 min ago</div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot" style="background:var(--cf-blue)"></div>
+                  <div class="tl-title">Architecture Decision Record updated</div>
+                  <div class="tl-meta">🅲 Confluence · Priya M. · 1h ago</div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot" style="background:var(--planview)"></div>
+                  <div class="tl-title">Project Phoenix milestone delayed 2 days <span class="lozenge lz-warning" style="font-size:9px;">Risk</span></div>
+                  <div class="tl-meta">🟢 Planview · Auto-sync · 2h ago</div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot" style="background:var(--sharepoint)"></div>
+                  <div class="tl-title">Q2 Test Report uploaded</div>
+                  <div class="tl-meta">🩵 SharePoint · Dev Team · 5h ago</div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot" style="background:var(--m365)"></div>
+                  <div class="tl-title">Sprint Review meeting scheduled — Fri 3pm</div>
+                  <div class="tl-meta">🔴 Microsoft 365 · Calendar · 6h ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="cf-h3">📅 Upcoming — M365 <span class="inline-src" style="background:var(--m365-light);color:var(--m365)">M365</span></div>
+          <div class="macro-box">
+            <div class="macro-header">
+              <div class="macro-source"><div class="source-dot" style="background:var(--m365)"></div>Microsoft 365 · Team Calendar</div>
+            </div>
+            <div class="macro-body">
+              <table class="cf-table">
+                <thead><tr><th>Event</th><th>When</th><th>Type</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-weight:600;">Sprint Review</td><td style="font-family:'JetBrains Mono',monospace;font-size:12px;">Fri Apr 26 · 3:00 PM</td><td><span class="lozenge lz-info">Meeting</span></td></tr>
+                  <tr><td style="font-weight:600;">Architecture Review</td><td style="font-family:'JetBrains Mono',monospace;font-size:12px;">Mon Apr 29 · 10:00 AM</td><td><span class="lozenge lz-info">Meeting</span></td></tr>
+                  <tr><td style="font-weight:600;">Project Phoenix Deadline</td><td style="font-family:'JetBrains Mono',monospace;font-size:12px;">Tue Apr 30</td><td><span class="lozenge lz-error">Deadline</span></td></tr>
+                  <tr><td style="font-weight:600;">Team Retrospective</td><td style="font-family:'JetBrains Mono',monospace;font-size:12px;">Fri May 2 · 2:00 PM</td><td><span class="lozenge lz-info">Meeting</span></td></tr>
+                  <tr><td style="font-weight:600;">Q2 Review — Leadership</td><td style="font-family:'JetBrains Mono',monospace;font-size:12px;">Mon May 5 · 9:00 AM</td><td><span class="lozenge lz-purple">Review</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    </div>
+
+    <!-- ═══════════ TAB: SPRINT BOARD ═══════════ -->
+    <div class="tab-page" id="tab-sprint-tab">
+    <div class="page-body">
+      <div class="cf-info-panel info">
+        <div class="panel-title">🔵 Azure DevOps — Sprint 24 &nbsp;<span class="lozenge lz-info">Apr 15 – Apr 29, 2026</span></div>
+        Live sprint data pulled from your ADO board. 4 days remaining · 68% complete · 26 story points remaining.
+      </div>
+      <div class="kanban-strip">
+        <div class="kanban-col">
+          <div class="kanban-col-hdr">To Do <span class="k-count">3</span></div>
+          <div class="kanban-card ado">
+            <div class="kc-title">Refactor legacy payment gateway integration</div>
+            <div class="kc-meta"><span class="kc-id">ADO-4800</span><div class="kc-avatar" style="background:var(--ado);">LK</div></div>
+          </div>
+          <div class="kanban-card ado">
+            <div class="kc-title">Write unit tests for notification service</div>
+            <div class="kc-meta"><span class="kc-id">ADO-4798</span><div class="kc-avatar" style="background:var(--purple);">PR</div></div>
+          </div>
+          <div class="kanban-card planview">
+            <div class="kc-title">Update resource plan Q3</div>
+            <div class="kc-meta"><span class="kc-id">PV-220</span><div class="kc-avatar" style="background:var(--planview);">AM</div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-hdr" style="color:var(--ado);">In Progress <span class="k-count">4</span></div>
+          <div class="kanban-card ado" style="border-left-color:var(--red)">
+            <div class="kc-title">Security patch CVE-2024-3891 ⚠️</div>
+            <div class="kc-meta"><span class="kc-id">ADO-4808</span><div class="kc-avatar" style="background:#333;">TL</div></div>
+          </div>
+          <div class="kanban-card ado">
+            <div class="kc-title">Add retry logic to payment service API</div>
+            <div class="kc-meta"><span class="kc-id">ADO-4819</span><div class="kc-avatar" style="background:var(--purple);">PR</div></div>
+          </div>
+          <div class="kanban-card ado">
+            <div class="kc-title">Implement dark mode toggle in settings</div>
+            <div class="kc-meta"><span class="kc-id">ADO-4810</span><div class="kc-avatar" style="background:var(--ado);">LK</div></div>
+          </div>
+          <div class="kanban-card m365">
+            <div class="kc-title">Schedule architecture review with stakeholders</div>
+            <div class="kc-meta"><span class="kc-id">M365-7</span><div class="kc-avatar" style="background:var(--m365);">AM</div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-hdr" style="color:var(--purple);">In Review <span class="k-count">2</span></div>
+          <div class="kanban-card planview">
+            <div class="kc-title">Q2 milestone review — Project Phoenix</div>
+            <div class="kc-meta"><span class="kc-id">PV-221</span><div class="kc-avatar" style="background:var(--planview);">AM</div></div>
+          </div>
+          <div class="kanban-card ado">
+            <div class="kc-title">API rate limiting implementation</div>
+            <div class="kc-meta"><span class="kc-id">ADO-4805</span><div class="kc-avatar" style="background:var(--ado);">SK</div></div>
+          </div>
+        </div>
+        <div class="kanban-col">
+          <div class="kanban-col-hdr" style="color:var(--green);">Done <span class="k-count">3</span></div>
+          <div class="kanban-card ado">
+            <div class="kc-title">Fix authentication timeout on mobile ✓</div>
+            <div class="kc-meta"><span class="kc-id">ADO-4821</span><div class="kc-avatar" style="background:var(--green);">SK</div></div>
+          </div>
+          <div class="kanban-card" style="border-left-color:var(--cf-blue)">
+            <div class="kc-title">Update Architecture Decision Record ✓</div>
+            <div class="kc-meta"><span class="kc-id">CONF-88</span><div class="kc-avatar" style="background:var(--cf-blue);">PR</div></div>
+          </div>
+          <div class="kanban-card" style="border-left-color:var(--sharepoint)">
+            <div class="kc-title">Migrate test reports to SharePoint ✓</div>
+            <div class="kc-meta"><span class="kc-id">SP-44</span><div class="kc-avatar" style="background:var(--sharepoint);">SK</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- ═══════════ TAB: DOCUMENTS ═══════════ -->
+    <div class="tab-page" id="tab-docs-tab">
+    <div class="page-body">
+      <div class="two-col">
+        <div>
+          <div class="cf-h3">🅲 Confluence Pages <span class="inline-src" style="background:var(--blue-light);color:var(--blue)">THIS SPACE</span></div>
+          <div class="macro-box">
+            <div class="macro-header"><div class="macro-source"><div class="source-dot" style="background:var(--cf-blue)"></div>Confluence · Project Hub Space</div></div>
+            <div class="macro-body">
+              <div class="doc-item"><div class="doc-icon" style="background:var(--blue-light);">📐</div><div><div class="doc-name">Architecture Decision Records</div><div class="doc-meta">Engineering · Updated 2h ago</div></div></div>
+              <div class="doc-item"><div class="doc-icon" style="background:var(--blue-light);">📋</div><div><div class="doc-name">Sprint 24 Planning Notes</div><div class="doc-meta">Team Workspace · 1d ago</div></div></div>
+              <div class="doc-item"><div class="doc-icon" style="background:var(--blue-light);">⚡</div><div><div class="doc-name">API Design Guidelines v3</div><div class="doc-meta">Engineering · 3d ago</div></div></div>
+              <div class="doc-item"><div class="doc-icon" style="background:var(--blue-light);">🚨</div><div><div class="doc-name">On-Call Runbook 2024</div><div class="doc-meta">DevOps · 1w ago</div></div></div>
+              <div class="doc-item"><div class="doc-icon" style="background:var(--blue-light);">🔄</div><div><div class="doc-name">Q2 Retrospective Summary</div><div class="doc-meta">Team Workspace · 2w ago</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="cf-h3">🩵 SharePoint Documents <span class="inline-src" style="background:var(--sharepoint-light);color:var(--sharepoint)">SP</span></div>
+          <div class="macro-box">
+            <div class="macro-header"><div class="macro-source"><div class="source-dot" style="background:var(--sharepoint)"></div>SharePoint · Project Library</div></div>
+            <div class="macro-body">
+              <div class="doc-item"><div class="doc-icon" style="background:var(--sharepoint-light);">📊</div><div><div class="doc-name">Q2 Test Coverage Report.xlsx</div><div class="doc-meta">Project Docs · 5h ago</div></div></div>
+              <div class="doc-item"><div class="doc-icon" style="background:var(--sharepoint-light);">📑</div><div><div class="doc-name">Stakeholder Presentation Apr.pptx</div><div class="doc-meta">Shared Files · 1d ago</div></div></div>
+              <div class="doc-item"><div class="doc-icon" style="background:var(--sharepoint-light);">🏗️</div><div><div class="doc-name">Infrastructure Design v2.pdf</div><div class="doc-meta">Architecture · 2d ago</div></div></div>
+              <div class="doc-item"><div class="doc-icon" style="background:var(--sharepoint-light);">🔒</div><div><div class="doc-name">Security Audit Findings.docx</div><div class="doc-meta">Compliance · 1w ago</div></div></div>
+              <div class="doc-item"><div class="doc-icon" style="background:var(--sharepoint-light);">📈</div><div><div class="doc-name">Sprint Velocity Tracker.xlsx</div><div class="doc-meta">Project Docs · 1w ago</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- ═══════════ TAB: KPIs & REPORTS ═══════════ -->
+    <div class="tab-page" id="tab-kpi-tab">
+    <div class="page-body">
+      <div class="cf-h3">🟡 Power BI KPIs <span class="inline-src" style="background:var(--powerbi-light);color:#856404;">POWER BI</span></div>
+      <div class="three-col">
+        <div class="kpi-tile"><div class="kpi-val" style="color:var(--green)">2.3%</div><div class="kpi-label">Defect Rate</div><div class="kpi-delta up">↓ -0.4% vs last sprint</div></div>
+        <div class="kpi-tile"><div class="kpi-val" style="color:var(--blue)">4.2/wk</div><div class="kpi-label">Deployment Frequency</div><div class="kpi-delta up">↑ +0.8 vs last sprint</div></div>
+        <div class="kpi-tile"><div class="kpi-val" style="color:var(--green)">1.4h</div><div class="kpi-label">Mean Time to Recover</div><div class="kpi-delta up">↓ -0.3h improvement</div></div>
+        <div class="kpi-tile"><div class="kpi-val" style="color:var(--yellow)">3.1d</div><div class="kpi-label">Lead Time (Stories)</div><div class="kpi-delta down">↑ +0.5d vs last sprint</div></div>
+        <div class="kpi-tile"><div class="kpi-val" style="color:var(--green)">94%</div><div class="kpi-label">Test Coverage</div><div class="kpi-delta up">↑ +2% improvement</div></div>
+        <div class="kpi-tile"><div class="kpi-val" style="color:var(--blue)">68</div><div class="kpi-label">Story Points Done</div><div class="kpi-delta up">↑ +8 vs sprint avg</div></div>
+      </div>
+
+      <div class="cf-h3" style="margin-top:24px;">🔴 M365 Teams Activity <span class="inline-src" style="background:var(--m365-light);color:var(--m365)">M365</span></div>
+      <div class="macro-box">
+        <div class="macro-header"><div class="macro-source"><div class="source-dot" style="background:var(--m365)"></div>Microsoft Teams · Engineering Channel</div></div>
+        <div class="macro-body">
+          <table class="cf-table">
+            <thead><tr><th>Channel / Meeting</th><th>Activity</th><th>Members</th><th>Last Active</th></tr></thead>
+            <tbody>
+              <tr><td style="font-weight:600;">🔵 Engineering General</td><td><span class="lozenge lz-success">Active</span></td><td>24</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">5 min ago</td></tr>
+              <tr><td style="font-weight:600;">🔴 Sprint 24 Standup</td><td><span class="lozenge lz-info">Scheduled</span></td><td>12</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">Fri 9:00 AM</td></tr>
+              <tr><td style="font-weight:600;">🟢 API Modernization</td><td><span class="lozenge lz-warning">At Risk</span></td><td>8</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">2h ago</td></tr>
+              <tr><td style="font-weight:600;">🟡 Architecture Review</td><td><span class="lozenge lz-info">Scheduled</span></td><td>15</td><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">Mon 10:00 AM</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    </div>
+
+  </div><!-- /cf-content -->
+</div><!-- /cf-layout -->
+
+<!-- CONNECT MODAL -->
+<div class="modal-bg" id="modal" onclick="closeOutside(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-head-title">🔌 Connect a Platform</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--cf-muted);margin-bottom:16px;">
+        Connect external platforms using your user credentials. No admin access required — Personal Access Tokens and OAuth delegated permissions work for all integrations.
+      </p>
+      <div class="conn-selector">
+        <div class="conn-opt active" onclick="selectPlatform(this,'Azure DevOps','https://dev.azure.com/your-org','Personal Access Token — Work Items: Read')">
+          <div class="conn-opt-icon">🔵</div>Azure DevOps
+        </div>
+        <div class="conn-opt" onclick="selectPlatform(this,'Confluence','https://your-domain.atlassian.net','Atlassian API Token — Pages: Read')">
+          <div class="conn-opt-icon">🅲</div>Confluence
+        </div>
+        <div class="conn-opt" onclick="selectPlatform(this,'Planview','https://api.planview.com/rest/v1','Personal Access Token — Projects: Read')">
+          <div class="conn-opt-icon">🟢</div>Planview
+        </div>
+        <div class="conn-opt" onclick="selectPlatform(this,'SharePoint','https://tenant.sharepoint.com','Microsoft Graph OAuth — Files: Read')">
+          <div class="conn-opt-icon">🩵</div>SharePoint
+        </div>
+        <div class="conn-opt" onclick="selectPlatform(this,'Power BI','https://api.powerbi.com/v1.0','Azure AD delegated token — Reports: Read')">
+          <div class="conn-opt-icon">🟡</div>Power BI
+        </div>
+        <div class="conn-opt" onclick="selectPlatform(this,'Microsoft 365','https://graph.microsoft.com/v1.0','Microsoft Graph OAuth — Calendar, Teams: Read')">
+          <div class="conn-opt-icon">🔴</div>M365
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Instance / API URL</label>
+        <input class="form-input" id="connUrl" placeholder="https://dev.azure.com/your-org" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Access Token / PAT</label>
+        <input class="form-input" id="connToken" type="password" placeholder="Personal Access Token — Work Items: Read" />
+        <div class="form-hint" id="connHint">💡 In Azure DevOps: User Settings → Personal access tokens → New Token → Scope: Work Items (Read)</div>
+      </div>
+      <div class="cf-info-panel success" style="margin-bottom:0;">
+        <div class="panel-title">✅ User Access Only — No Admin Needed</div>
+        All integrations use delegated permissions (PAT / OAuth). Your credentials are stored locally in your browser session only.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="cf-btn cf-btn-default" onclick="closeModal()">Cancel</button>
+      <button class="cf-btn cf-btn-primary" onclick="saveConn()">Connect Platform</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── PAGE / TAB NAVIGATION ────────────────────────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-page').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const pageLabels = {
+  overview: 'Project Overview',
+  ado: 'Azure DevOps',
+  planview: 'Planview',
+  sharepoint: 'SharePoint',
+  powerbi: 'Power BI',
+  m365: 'Microsoft 365',
+};
+
+function switchPage(page, el) {
+  document.querySelectorAll('.tree-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('breadcrumb-current').textContent = pageLabels[page] || page;
+  // All pages show same content (Overview master view) but update title
+  const titles = {
+    overview: 'Project Hub — Master Overview',
+    ado: 'Azure DevOps — Work Items & Sprints',
+    planview: 'Planview — Portfolio & Milestones',
+    sharepoint: 'SharePoint — Documents & Files',
+    powerbi: 'Power BI — KPIs & Dashboards',
+    m365: 'Microsoft 365 — Teams & Calendar',
+  };
+  document.getElementById('pageTitle').textContent = titles[page] || titles.overview;
+}
+
+// ── MODAL ────────────────────────────────────────────────────────────────────
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeOutside(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+
+const hints = {
+  'Azure DevOps': 'In Azure DevOps: User Settings → Personal access tokens → New Token → Scope: Work Items (Read)',
+  'Confluence': 'In Confluence: Profile → Settings → Security → Create and manage API tokens',
+  'Planview': 'In Planview PPM Pro: Administration → API Tokens → Generate token (user scope)',
+  'SharePoint': 'Use Microsoft Graph Explorer to get an OAuth token with Files.Read delegated permission',
+  'Power BI': 'In Azure Portal: App registrations → API permissions → Power BI Service → Report.Read.All (delegated)',
+  'Microsoft 365': 'Microsoft Graph OAuth with delegated scopes: Calendars.Read, Team.ReadBasic.All',
+};
+
+function selectPlatform(el, name, url, token) {
+  document.querySelectorAll('.conn-opt').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('connUrl').placeholder = url;
+  document.getElementById('connToken').placeholder = token;
+  document.getElementById('connHint').textContent = '💡 ' + hints[name];
+}
+
+function saveConn() {
+  const url = document.getElementById('connUrl').value;
+  const tok = document.getElementById('connToken').value;
+  if (!url || !tok) { alert('Please fill in the URL and Access Token.'); return; }
+  closeModal();
+  toast('✅ Platform connected! Syncing data into your Confluence page...');
+}
+
+function simulateSync() {
+  toast('↻ Syncing all platforms...');
+}
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#00875A;color:white;padding:10px 18px;border-radius:4px;font-size:13px;font-weight:700;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.2);';
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// Task checkboxes
+document.querySelectorAll('.task-check').forEach(cb => {
+  cb.addEventListener('click', () => {
+    const isDone = cb.classList.toggle('done');
+    if (isDone) cb.textContent = '✓'; else cb.textContent = '';
+    const txt = cb.nextElementSibling?.nextElementSibling;
+    if (txt?.classList.contains('task-text')) txt.classList.toggle('done', isDone);
+  });
+});
+</script>
+</body>
+</html>
